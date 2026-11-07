@@ -1,29 +1,57 @@
-# Welcome to your Lovable project
+# ArmonGym — MVP de gestión de usuarios de gimnasio
 
-This project was built with [Lovable](https://lovable.dev).
+## Descripción
+Aplicación web responsive para que los usuarios de un gimnasio gestionen su cuenta, membresía, reservas de clases grupales y rutinas.
 
-## Build with Lovable
+## Objetivo del MVP
+1. Entregar un prototipo funcional, navegable y demostrable.
+2. Dejar una arquitectura orientada a objetos (Entity / Repository / Service / Controller) que facilite la migración a **Java Spring Boot**.
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+## Tecnologías
+| Capa | Tecnología |
+|---|---|
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS v4, shadcn/ui |
+| Enrutamiento | TanStack Router / TanStack Start (equivalente a React Router, con rutas por archivo) |
+| Formularios | React Hook Form + Zod |
+| Datos | TanStack Query |
+| Backend temporal | Lovable Cloud (PostgreSQL + Auth, compatible Supabase) |
+| Pruebas | Vitest |
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+> Nota: la plantilla usa TanStack Router en lugar de React Router; la navegación y los conceptos son equivalentes.
 
-## Development
+## Arquitectura
+```text
+UI (rutas = Controllers)  ->  Services  ->  Repositories  ->  Base de datos (PostgreSQL)
+src/routes/*              src/services/*  src/repositories/*  funciones SQL transaccionales
+                     Entities: src/domain/models.ts
+```
+Las reglas críticas (cupos, renovación) se ejecutan en funciones SQL transaccionales (`reservar_clase`, `cancelar_reserva`, `renovar_membresia`), equivalentes a métodos `@Transactional` de un Service.
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+## Instalación
+```bash
+bun install        # o npm install
+bun run dev        # http://localhost:8080
+bunx vitest run    # pruebas unitarias
+```
+Variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (archivo `.env`).
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+## Despliegue
+- Publicar desde Lovable (botón *Publish*), o
+- Conectar el repositorio de GitHub a un hosting compatible con TanStack Start (Cloudflare / Vercel con adaptador) y configurar las variables de entorno.
+
+## Estructura de carpetas
+```text
+src/
+  domain/         Entidades (Usuario, Membresia, Clase, Reserva, Rutina) e historias de usuario
+  repositories/   Acceso a datos
+  services/       Casos de uso y reglas de negocio (+ pruebas)
+  routes/         Páginas (controllers): auth, dashboard, perfil, membresia, clases, reservas, rutina, validacion
+  components/     Componentes reutilizables (AppShell, ui/*)
+docs/             Documentación académica
 ```
 
-## Built with
-
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
+## Documentación
+- [Historias de usuario y criterios](docs/historias-usuario.md)
+- [Casos de prueba](docs/casos-prueba.md)
+- [Diccionario de datos y modelo E-R](docs/modelo-datos.md)
+- [Manual técnico, UML y migración a Spring Boot](docs/manual-tecnico.md)
