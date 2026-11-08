@@ -13,8 +13,8 @@ import { Logo } from "@/components/AppShell";
 type Modo = "login" | "registro" | "recuperar";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (s: Record<string, unknown>): { modo?: Modo } => ({
-    modo: s.modo === "registro" || s.modo === "recuperar" ? s.modo : undefined,
+  validateSearch: (s: Record<string, unknown>): { modo?: Modo | undefined } => ({
+    modo: s["modo"] === "registro" || s["modo"] === "recuperar" ? s["modo"] : undefined,
   }),
   head: () => ({
     meta: [
@@ -35,7 +35,7 @@ const registroSchema = z.object({ nombre: z.string().trim().min(3, "El nombre es
 const loginSchema = z.object({ correo, password: z.string().min(1, "La contraseña es obligatoria") });
 const recuperarSchema = z.object({ correo });
 
-function Field({ id, label, error, ...rest }: { id: string; label: string; error?: string } & React.ComponentProps<typeof Input>) {
+function Field({ id, label, error, ...rest }: { id: string; label: string; error?: string | undefined } & React.ComponentProps<typeof Input>) {
   return (
     <div className="space-y-1.5">
       <Label htmlFor={id}>{label}</Label>
@@ -46,7 +46,7 @@ function Field({ id, label, error, ...rest }: { id: string; label: string; error
 }
 
 function AuthPage() {
-  const { modo = "login" } = Route.useSearch();
+  const modo: Modo = Route.useSearch().modo ?? "login";
   const navigate = useNavigate();
   const [aviso, setAviso] = useState<string | null>(null);
   const setModo = (m: Modo) => {
@@ -97,8 +97,8 @@ function Registro({ onDone }: { onDone: (m: string) => void }) {
       email: v.correo, password: v.password,
       options: { emailRedirectTo: window.location.origin + "/dashboard", data: { nombre: v.nombre } },
     });
-    if (error) return toast.error(/registered|exists/i.test(error.message) ? "Este correo ya está registrado" : error.message);
-    if (data.user && data.user.identities?.length === 0) return toast.error("Este correo ya está registrado");
+    if (error) { toast.error(/registered|exists/i.test(error.message) ? "Este correo ya está registrado" : error.message); return; }
+    if (data.user && data.user.identities?.length === 0) { toast.error("Este correo ya está registrado"); return; }
     onDone("¡Registro exitoso! Revisa tu correo para confirmar tu cuenta y luego inicia sesión.");
   });
   const e = f.formState.errors;
@@ -117,7 +117,7 @@ function Login() {
   const f = useForm<z.infer<typeof loginSchema>>({ resolver: zodResolver(loginSchema) });
   const submit = f.handleSubmit(async (v) => {
     const { error } = await supabase.auth.signInWithPassword({ email: v.correo, password: v.password });
-    if (error) return toast.error(/confirm/i.test(error.message) ? "Confirma tu correo antes de ingresar" : "Correo o contraseña incorrectos");
+    if (error) { toast.error(/confirm/i.test(error.message) ? "Confirma tu correo antes de ingresar" : "Correo o contraseña incorrectos"); return; }
     toast.success("¡Bienvenido!");
     navigate({ to: "/dashboard" });
   });
@@ -135,7 +135,7 @@ function Recuperar({ onDone }: { onDone: (m: string) => void }) {
   const f = useForm<z.infer<typeof recuperarSchema>>({ resolver: zodResolver(recuperarSchema) });
   const submit = f.handleSubmit(async (v) => {
     const { error } = await supabase.auth.resetPasswordForEmail(v.correo, { redirectTo: window.location.origin + "/reset-password" });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     onDone("Si el correo existe, recibirás un enlace para restablecer tu contraseña.");
   });
   return (

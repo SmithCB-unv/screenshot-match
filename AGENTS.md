@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Architecture
+- Layers: entities in src/domain, data access only in src/repositories, use cases/rules in src/services, routes act as controllers — mirrors a planned Spring Boot migration.
+- Seat-count and renewal writes go through transactional SQL functions (reservar_clase, cancelar_reserva, renovar_membresia), never direct table writes — keeps capacity rules atomic.
