@@ -24,6 +24,7 @@ export type Database = {
           instructor: string
           nombre: string
         }
+        ComputedFields: never
         Insert: {
           capacidad_maxima: number
           cupos_disponibles: number
@@ -53,6 +54,7 @@ export type Database = {
           plan: string
           usuario_id: string
         }
+        ComputedFields: never
         Insert: {
           estado?: string
           fecha_fin: string
@@ -86,6 +88,7 @@ export type Database = {
           id: string
           usuario_id: string
         }
+        ComputedFields: never
         Insert: {
           clase_id: string
           fecha_reserva?: string
@@ -125,6 +128,7 @@ export type Database = {
           series: number
           usuario_id: string
         }
+        ComputedFields: never
         Insert: {
           ejercicio: string
           id?: string
@@ -161,6 +165,7 @@ export type Database = {
           nombre: string
           telefono: string | null
         }
+        ComputedFields: never
         Insert: {
           correo: string
           created_at?: string
@@ -188,6 +193,7 @@ export type Database = {
           plan: string | null
           usuario_id: string | null
         }
+        ComputedFields: never
         Insert: {
           estado?: never
           fecha_fin?: string | null
