@@ -59,6 +59,16 @@ export class Clase {
   tieneCupos(): boolean {
     return this.cuposDisponibles > 0;
   }
+
+  descontarCupo(): void {
+    if (!this.tieneCupos()) throw new Error("No hay cupos disponibles");
+    this.cuposDisponibles -= 1;
+  }
+
+  liberarCupo(): void {
+    if (this.cuposDisponibles >= this.capacidadMaxima) throw new Error("La clase ya tiene todos sus cupos libres");
+    this.cuposDisponibles += 1;
+  }
 }
 
 export class Reserva {

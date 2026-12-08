@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { perfilQuery } from "@/services/queries";
-import { UsuarioRepository } from "@/repositories";
+import { usuarioService } from "@/services";
 import { seo } from "@/lib/seo";
 
 export const Route = createFileRoute("/_authenticated/perfil")({
@@ -29,7 +29,7 @@ function Perfil() {
   const f = useForm<z.infer<typeof schema>>({ resolver: zodResolver(schema), defaultValues: { nombre: "", telefono: "" } });
   useEffect(() => { if (u) f.reset({ nombre: u.nombre, telefono: u.telefono ?? "" }); }, [u, f]);
   const save = useMutation({
-    mutationFn: (v: z.infer<typeof schema>) => UsuarioRepository.update(v.nombre, v.telefono || null),
+    mutationFn: (v: z.infer<typeof schema>) => usuarioService.actualizar(v.nombre, v.telefono || null),
     onSuccess: () => { toast.success("Perfil actualizado correctamente"); qc.invalidateQueries({ queryKey: ["perfil"] }); },
     onError: (e) => toast.error(e.message),
   });

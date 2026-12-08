@@ -1,11 +1,11 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
-import { supabase } from "@/integrations/supabase/client";
+import { authService } from "@/services";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
   beforeLoad: async () => {
-    const { data } = await supabase.auth.getUser();
-    if (!data.user) throw redirect({ to: "/auth" });
+    const usuarioId = await authService.obtenerUsuarioId();
+    if (!usuarioId) throw redirect({ to: "/auth" });
   },
   component: () => <Outlet />,
 });

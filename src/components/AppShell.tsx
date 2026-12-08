@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import {
   CalendarDays, ClipboardCheck, CreditCard, Dumbbell, LayoutDashboard, LogOut, Menu, Ticket, User, X,
 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { authService } from "@/services";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -37,7 +37,7 @@ export function AppShell({ title, children }: { title: string; children: ReactNo
   async function salir() {
     await qc.cancelQueries();
     qc.clear();
-    await supabase.auth.signOut();
+    await authService.cerrarSesion();
     navigate({ to: "/auth", replace: true });
   }
 

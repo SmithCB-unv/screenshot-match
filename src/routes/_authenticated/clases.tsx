@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { Clase } from "@/domain/models";
-import { ReservaRepository } from "@/repositories";
+import { reservaService } from "@/services";
 import { clasesQuery, reservasQuery } from "@/services/queries";
 import { fechaLarga, seo } from "@/lib/seo";
 
@@ -19,7 +19,7 @@ export const Route = createFileRoute("/_authenticated/clases")({
 function useReservar() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (c: Clase) => ReservaRepository.reservar(c.id),
+    mutationFn: (c: Clase) => reservaService.reservar(c.id),
     onSuccess: (_d, c) => {
       toast.success(`Reserva confirmada: ${c.nombre}, ${fechaLarga(c.fecha)} ${c.hora}`);
       qc.invalidateQueries({ queryKey: ["clases"] });

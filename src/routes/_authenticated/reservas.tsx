@@ -7,7 +7,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { ReservaRepository } from "@/repositories";
+import { reservaService } from "@/services";
 import { reservasQuery } from "@/services/queries";
 import { fechaLarga, seo } from "@/lib/seo";
 
@@ -20,7 +20,7 @@ function Reservas() {
   const qc = useQueryClient();
   const { data = [], isLoading } = useQuery(reservasQuery);
   const cancelar = useMutation({
-    mutationFn: (id: string) => ReservaRepository.cancelar(id),
+    mutationFn: (id: string) => reservaService.cancelar(id),
     onSuccess: () => {
       toast.success("Reserva cancelada. El cupo fue liberado.");
       qc.invalidateQueries({ queryKey: ["reservas"] });

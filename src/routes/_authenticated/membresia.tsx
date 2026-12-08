@@ -8,8 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import { PLANES, type PlanNombre } from "@/domain/models";
-import { calcularRenovacion, formatoCOP } from "@/services/membresia.rules";
-import { MembresiaRepository } from "@/repositories";
+import { formatoCOP } from "@/services/membresia.rules";
+import { membresiaService } from "@/services";
 import { membresiaQuery } from "@/services/queries";
 import { fechaLarga, seo } from "@/lib/seo";
 
@@ -25,9 +25,9 @@ function MembresiaPage() {
   const { data: m, isLoading } = useQuery(membresiaQuery);
   const [plan, setPlan] = useState<PlanNombre>("Premium");
   const [meses, setMeses] = useState(1);
-  const sim = calcularRenovacion(plan, meses, m?.fechaFin ?? null);
+  const sim = membresiaService.simularRenovacion(plan, meses, m?.fechaFin ?? null);
   const renovar = useMutation({
-    mutationFn: () => MembresiaRepository.renovar(plan, meses),
+    mutationFn: () => membresiaService.renovar(plan, meses),
     onSuccess: (fin) => { toast.success(`Renovación simulada. Nuevo vencimiento: ${fechaLarga(fin)}`); qc.invalidateQueries({ queryKey: ["membresia"] }); },
     onError: (e) => toast.error(e.message),
   });

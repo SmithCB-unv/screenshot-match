@@ -1,18 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { calcularRenovacion } from "./membresia.rules";
+import { CalculadoraRenovacion } from "./membresia.rules";
 import { Membresia, Clase } from "@/domain/models";
 
 const hoy = new Date(2026, 0, 15);
+const calculadora = new CalculadoraRenovacion();
 
 describe("Renovación de membresía", () => {
   it("extiende desde la fecha de fin si aún está activa", () => {
-    expect(calcularRenovacion("Básico", 1, "2026-01-20", hoy).nuevaFechaFin).toBe("2026-02-20");
+    expect(calculadora.calcular("Básico", 1, "2026-01-20", hoy).nuevaFechaFin).toBe("2026-02-20");
   });
   it("extiende desde hoy si está vencida", () => {
-    expect(calcularRenovacion("Premium", 3, "2025-12-01", hoy).nuevaFechaFin).toBe("2026-04-15");
+    expect(calculadora.calcular("Premium", 3, "2025-12-01", hoy).nuevaFechaFin).toBe("2026-04-15");
   });
   it("aplica 15% de descuento a 12 meses VIP", () => {
-    expect(calcularRenovacion("VIP", 12, null, hoy).costo).toBe(1836000);
+    expect(calculadora.calcular("VIP", 12, null, hoy).costo).toBe(1836000);
   });
 });
 

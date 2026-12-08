@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useState } from "react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { authService } from "@/services";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -34,6 +34,7 @@ const password = z.string().min(8, "Mínimo 8 caracteres");
 const registroSchema = z.object({ nombre: z.string().trim().min(3, "El nombre es obligatorio").max(100), correo, password });
 const loginSchema = z.object({ correo, password: z.string().min(1, "La contraseña es obligatoria") });
 const recuperarSchema = z.object({ correo });
+const mensajeError = (error: unknown) => error instanceof Error ? error.message : "No fue posible completar la operación";
 
 function Field({ id, label, error, ...rest }: { id: string; label: string; error?: string | undefined } & React.ComponentProps<typeof Input>) {
   return (
@@ -91,15 +92,20 @@ function AuthPage() {
 }
 
 function Registro({ onDone }: { onDone: (m: string) => void }) {
+  const navigate = useNavigate();
   const f = useForm<z.infer<typeof registroSchema>>({ resolver: zodResolver(registroSchema) });
   const submit = f.handleSubmit(async (v) => {
-    const { data, error } = await supabase.auth.signUp({
-      email: v.correo, password: v.password,
-      options: { emailRedirectTo: window.location.origin + "/dashboard", data: { nombre: v.nombre } },
-    });
-    if (error) { toast.error(/registered|exists/i.test(error.message) ? "Este correo ya está registrado" : error.message); return; }
-    if (data.user && data.user.identities?.length === 0) { toast.error("Este correo ya está registrado"); return; }
-    onDone("¡Registro exitoso! Revisa tu correo para confirmar tu cuenta y luego inicia sesión.");
+    try {
+      const resultado = await authService.registrar(v.nombre, v.correo, v.password, window.location.origin + "/dashboard");
+      if (resultado.sesionActiva) {
+        toast.success("¡Registro exitoso! Bienvenido a ArmonGym.");
+        navigate({ to: "/dashboard" });
+      } else {
+        onDone("¡Registro exitoso! Revisa tu correo para confirmar tu cuenta y luego inicia sesión.");
+      }
+    } catch (error) {
+      toast.error(mensajeError(error));
+    }
   });
   const e = f.formState.errors;
   return (
@@ -116,10 +122,13 @@ function Login() {
   const navigate = useNavigate();
   const f = useForm<z.infer<typeof loginSchema>>({ resolver: zodResolver(loginSchema) });
   const submit = f.handleSubmit(async (v) => {
-    const { error } = await supabase.auth.signInWithPassword({ email: v.correo, password: v.password });
-    if (error) { toast.error(/confirm/i.test(error.message) ? "Confirma tu correo antes de ingresar" : "Correo o contraseña incorrectos"); return; }
-    toast.success("¡Bienvenido!");
-    navigate({ to: "/dashboard" });
+    try {
+      await authService.iniciarSesion(v.correo, v.password);
+      toast.success("¡Bienvenido!");
+      navigate({ to: "/dashboard" });
+    } catch (error) {
+      toast.error(mensajeError(error));
+    }
   });
   const e = f.formState.errors;
   return (
@@ -134,9 +143,12 @@ function Login() {
 function Recuperar({ onDone }: { onDone: (m: string) => void }) {
   const f = useForm<z.infer<typeof recuperarSchema>>({ resolver: zodResolver(recuperarSchema) });
   const submit = f.handleSubmit(async (v) => {
-    const { error } = await supabase.auth.resetPasswordForEmail(v.correo, { redirectTo: window.location.origin + "/reset-password" });
-    if (error) { toast.error(error.message); return; }
-    onDone("Si el correo existe, recibirás un enlace para restablecer tu contraseña.");
+    try {
+      await authService.recuperarContrasena(v.correo, window.location.origin + "/reset-password");
+      onDone("Si el correo existe, recibirás un enlace para restablecer tu contraseña.");
+    } catch (error) {
+      toast.error(mensajeError(error));
+    }
   });
   return (
     <form onSubmit={submit} className="mt-6 space-y-4" noValidate>

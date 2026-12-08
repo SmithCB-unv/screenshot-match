@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { authService } from "@/services";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -27,10 +27,13 @@ function Reset() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (pw.length < 8) return setErr("Mínimo 8 caracteres");
-    const { error } = await supabase.auth.updateUser({ password: pw });
-    if (error) return toast.error(error.message);
-    toast.success("Contraseña actualizada");
-    navigate({ to: "/dashboard" });
+    try {
+      await authService.actualizarContrasena(pw);
+      toast.success("Contraseña actualizada");
+      navigate({ to: "/dashboard" });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "No fue posible actualizar la contraseña");
+    }
   }
   return (
     <div className="flex min-h-screen items-center justify-center px-5">
