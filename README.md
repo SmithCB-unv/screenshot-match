@@ -51,6 +51,8 @@ docs/             Documentación académica
 ```
 
 ## Documentación
+- [Repositorio ejecutable Java + Spring Boot con POO](backend/README.md): API independiente con H2, autenticación y pruebas; todavía no conectada al frontend.
+- Demostración POO de TypeScript sin base de datos: `bun run demo` (o `npm run demo`).
 - [Historias de usuario y criterios](docs/historias-usuario.md)
 - [Casos de prueba](docs/casos-prueba.md)
 - [Diccionario de datos y modelo E-R](docs/modelo-datos.md)

@@ -9,8 +9,8 @@ export class ConsultasGym {
   constructor(
     private readonly usuarios: UsuarioService,
     private readonly membresias: MembresiaService,
-    private readonly clases: ClaseService,
-    private readonly reservas: ReservaService,
+    private readonly servicioClases: ClaseService,
+    private readonly servicioReservas: ReservaService,
     private readonly rutinas: RutinaService,
   ) {}
 
@@ -23,11 +23,11 @@ export class ConsultasGym {
   }
 
   clases() {
-    return queryOptions({ queryKey: ["clases"], queryFn: () => this.clases.listarProximas() });
+    return queryOptions({ queryKey: ["clases"], queryFn: () => this.servicioClases.listarProximas() });
   }
 
   reservas() {
-    return queryOptions({ queryKey: ["reservas"], queryFn: () => this.reservas.listar() });
+    return queryOptions({ queryKey: ["reservas"], queryFn: () => this.servicioReservas.listar() });
   }
 
   rutina() {

@@ -68,8 +68,10 @@ export class InMemoryReservaRepository implements IReservaRepository {
   async cancelar(reservaId: string): Promise<void> {
     const indice = this.reservas.findIndex((r) => r.id === reservaId);
     if (indice < 0) throw new Error("La reserva no existe");
-    const [reserva] = this.reservas.splice(indice, 1);
-    reserva!.clase.liberarCupo();
+    const reserva = this.reservas[indice];
+    if (!reserva) throw new Error("La reserva no existe");
+    reserva.clase.liberarCupo();
+    this.reservas.splice(indice, 1);
   }
 }
 

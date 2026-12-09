@@ -32,3 +32,5 @@ use the editor.
 ## Architecture
 - Layers: entities in src/domain, data access only in src/repositories, use cases/rules in src/services, routes act as controllers — mirrors a planned Spring Boot migration.
 - Seat-count and renewal writes go through transactional SQL functions (reservar_clase, cancelar_reserva, renovar_membresia), never direct table writes — keeps capacity rules atomic.
+- TypeScript controllers call injected class-based services and repository interfaces; persistent and in-memory adapters share contracts so domain behavior can be tested without network access.
+- The standalone Java project in backend is a separate local Spring Boot application, not part of the TanStack runtime; JPA services use transactions and pessimistic locks for capacity and renewal writes, preserving the migration boundary.

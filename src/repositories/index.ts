@@ -109,7 +109,8 @@ export class SupabaseUsuarioRepository extends SupabaseRepository implements IUs
     const id = await this.uid();
     const { data, error } = await supabase.from("usuarios").select("*").eq("id", id).single();
     this.fail(error);
-    return new Usuario(data!.id, data!.nombre, data!.correo, data!.telefono, data!.created_at);
+    if (!data) throw new Error("No se encontró el perfil");
+    return new Usuario(data.id, data.nombre, data.correo, data.telefono, data.created_at);
   }
 
   async update(nombre: string, telefono: string | null): Promise<void> {

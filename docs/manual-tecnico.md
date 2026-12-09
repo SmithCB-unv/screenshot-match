@@ -1,10 +1,12 @@
 # Manual técnico y guía de migración a Java Spring Boot
 
 ## 1. Arquitectura por capas
+La versión Java ya se encuentra en `backend/`: consulta su README para ejecutarla con Maven. Es una API independiente; el frontend actual sigue conectado a Lovable Cloud. En TypeScript, entidades, adaptadores de repositorios y servicios son clases, y los servicios reciben contratos por constructor.
+
 ```text
 Controller  (src/routes/*)            -> @RestController
 Service     (src/services/*, funciones SQL) -> @Service @Transactional
-Repository  (src/repositories/index.ts)     -> interface ... extends JpaRepository
+Repository  (src/repositories/index.ts)     -> interface ... extends JpaRepository (backend/.../repository)
 Entity      (src/domain/models.ts)          -> @Entity
 ```
 
