@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { AppShell, Panel } from "@/components/AppShell";
@@ -21,16 +21,13 @@ export const Route = createFileRoute("/_authenticated/membresia")({
 const MESES = [1, 3, 6, 12];
 
 function MembresiaPage() {
-  const qc = useQueryClient();
   const { data: m, isLoading } = useQuery(membresiaQuery);
   const [plan, setPlan] = useState<PlanNombre>("Premium");
   const [meses, setMeses] = useState(1);
   const sim = membresiaService.simularRenovacion(plan, meses, m?.fechaFin ?? null);
-  const renovar = useMutation({
-    mutationFn: () => membresiaService.renovar(plan, meses),
-    onSuccess: (fin) => { toast.success(`Renovación simulada. Nuevo vencimiento: ${fechaLarga(fin)}`); qc.invalidateQueries({ queryKey: ["membresia"] }); },
-    onError: (e) => toast.error(e.message),
-  });
+  const confirmarSimulacion = () => {
+    toast.success(`Simulación calculada: ${formatoCOP(sim.costo)}, vencimiento estimado: ${fechaLarga(sim.nuevaFechaFin)}. Tu membresía no cambió.`);
+  };
 
   const estado = m?.estado();
   const total = m ? Math.max(1, (new Date(m.fechaFin).getTime() - new Date(m.fechaInicio).getTime()) / 86400000) : 1;
@@ -57,7 +54,7 @@ function MembresiaPage() {
 
         <Panel className="lg:col-span-3">
           <h2 className="text-lg font-bold">Simular renovación</h2>
-          <p className="text-sm text-muted-foreground">Sin pagos reales: solo calculamos el costo y la nueva fecha.</p>
+          <p className="text-sm text-muted-foreground">Sin pagos reales: solo calculamos el costo y la nueva fecha. La simulación no activa un plan ni cambia tu membresía.</p>
           <div className="mt-4 grid gap-3 sm:grid-cols-3" role="radiogroup" aria-label="Plan">
             {(Object.keys(PLANES) as PlanNombre[]).map((p) => (
               <button key={p} role="radio" aria-checked={plan === p} onClick={() => setPlan(p)}
@@ -78,9 +75,9 @@ function MembresiaPage() {
           <div className="mt-5 grid gap-3 rounded-lg bg-muted p-4 text-sm sm:grid-cols-3">
             <div><p className="text-muted-foreground">Subtotal</p><p className="font-semibold">{formatoCOP(sim.bruto)}</p></div>
             <div><p className="text-muted-foreground">Costo estimado {sim.descuento > 0 && `(-${sim.descuento * 100}%)`}</p><p className="text-lg font-bold text-primary">{formatoCOP(sim.costo)}</p></div>
-            <div><p className="text-muted-foreground">Nuevo vencimiento</p><p className="font-semibold">{fechaLarga(sim.nuevaFechaFin)}</p></div>
+            <div><p className="text-muted-foreground">Vencimiento estimado</p><p className="font-semibold">{fechaLarga(sim.nuevaFechaFin)}</p></div>
           </div>
-          <Button className="mt-4 w-full bg-success text-success-foreground hover:bg-success/90 sm:w-auto" onClick={() => renovar.mutate()} disabled={renovar.isPending}>
+          <Button className="mt-4 w-full bg-success text-success-foreground hover:bg-success/90 sm:w-auto" onClick={confirmarSimulacion}>
             Confirmar renovación simulada
           </Button>
         </Panel>

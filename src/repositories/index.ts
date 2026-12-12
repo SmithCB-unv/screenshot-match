@@ -130,10 +130,9 @@ export class SupabaseMembresiaRepository extends SupabaseRepository implements I
     return data ? new Membresia(data.id, data.usuario_id, data.plan as PlanNombre, data.fecha_inicio, data.fecha_fin) : null;
   }
 
-  async renovar(plan: PlanNombre, meses: number): Promise<string> {
-    const { data, error } = await supabase.rpc("renovar_membresia", { p_plan: plan, p_meses: meses });
-    this.fail(error);
-    return data as string;
+  async renovar(_plan: PlanNombre, _meses: number): Promise<string> {
+    // Kept for contract compatibility; live activation needs a verified payment flow.
+    throw new Error("La simulación no modifica la membresía. La activación requiere un pago verificado.");
   }
 }
 
