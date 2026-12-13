@@ -1,7 +1,7 @@
 # Plan de trabajo
 
-- [ ] Corregir únicamente los dos hallazgos de activación sin pago, conservando la simulación y bloqueando la renovación real.
-- [ ] Verificar el bloqueo en Lovable Cloud, las pruebas y la pantalla de simulación; actualizar los dos hallazgos seleccionados.
+- [x] Corregir únicamente los dos hallazgos de activación sin pago, conservando la simulación y bloqueando la renovación real.
+- [x] Verificar el bloqueo en Lovable Cloud (sin permisos de ejecución y rechazo de todos los planes/duraciones), 13 pruebas correctas y pantalla con datos locales ficticios; actualizar los dos hallazgos seleccionados.
 
 - [x] Convertir repositorios y servicios a clases con contratos e inyección de dependencias.
 - [x] Conectar las pantallas a los servicios sin cambiar el comportamiento visible.
